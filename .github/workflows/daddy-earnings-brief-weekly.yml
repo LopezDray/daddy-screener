@@ -14,7 +14,7 @@ name: Earnings Brief — weekly recheck + auto-gen
 #   → auto-generate ตาม impact rank (คนค้นมากก่อน) เพดาน auto_max ตัว/รอบ
 #   → ส่วนที่เกินเพดาน = Telegram ให้เจ้าของเคาะทีเดียวเหมือนเดิม
 #
-# 💵 ~$0.15/บรีฟ × เพดาน (default 10) ≈ ~$1.5/สัปดาห์ · rag-embed = Voyage free · ตรวจ = $0
+# 💵 ~$0.006/บรีฟ (Haiku 5.5 · batch · เฉลี่ยจริง 257 ฉบับ 11-15→11-28) × เพดาน 100 ≈ ≤$0.6/สัปดาห์ · rag-embed = Voyage free · ตรวจ = $0
 # 🛑 kill-switch: repo variable AUTO_BRIEF_DISABLED=1 (Settings → Variables) = ปิด auto-gen ทันที
 #    ไม่ต้องแก้โค้ด · หรือ manual run เลือก auto_gen=off (ตรวจอย่างเดียว $0)
 # ♻️ ไม่เจนซ้ำ 2 ชั้น: accession ตรง = ข้ามตั้งแต่ตอนตรวจ · generate ใช้ --skip-fresh เช็คซ้ำก่อนจ่าย
@@ -29,14 +29,17 @@ on:
         options: ['on', 'off']
         default: 'on'
       auto_max:
-        description: "เพดานบรีฟที่ auto-gen รอบนี้ (~\\$0.075/ตัว ด้วย Batch API)"
+        description: "เพดานบรีฟที่ auto-gen รอบนี้ (~\\$0.006/ตัว Haiku 5.5 ด้วย Batch API)"
         required: false
         # 08-08: 10 → 20 · รอบ 08-08 เจน 10 แต่ค้างรอเคาะ **74 ตัว** ⇒ ตัวท้ายคิวไม่มีวันได้คิว
         #   (ทุกสัปดาห์มีตัว impact สูงกว่าแซง)
         # 🔑 เพดานนี้ต้อง **จับคู่กับ rank_min เสมอ** — กองใหญ่กว่าที่เพดานรองรับ = คิวค้างถาวร:
         #      กอง N ตัว × 4 ไตรมาส × ~85% (ที่เป็น SEC filer จริง) ÷ 52 = ต้องเจนกี่ตัว/สัปดาห์
         #      กอง 284 → 19/สัปดาห์ (เพดาน 20 พอดี ✅) · กอง 429 → 28 (เพดาน 20 = ขาด 30% 🔴)
-        default: "20"
+        # 11-28: 20 → 100 (โอบเคาะ) · รอบ 11-28 ฤดูงบ ค้างรอเคาะ **88 ตัว** ⇒ เพดาน 20 ไม่มีวันระบายทัน
+        #   จ่ายตามจำนวนที่ค้างจริงเท่านั้น (~$0.006/ตัว · 100 ตัว ≈ $0.6 · แพงสุดที่เคยเจน $0.016/ตัว ≈ $1.6)
+        #   ⚠️ เพดานสูงขึ้น = prepare นานขึ้น → timeout-minutes 80 → 120 + wait-min 35 → 50 ไปพร้อมกัน
+        default: "100"
       rank_min:
         description: "กอง = targets ∪ หุ้นที่ user ค้น ≥ N ครั้ง"
         required: false
@@ -67,7 +70,8 @@ jobs:
     if: vars.DADDY_BATCH_ON == '1'
     # 08-11: 60 → 80 · สแกนเต็มกองทุกสัปดาห์แล้ว (~21 น. วัดจริงจาก run 31460589341)
     #   21 ตรวจ + ~2 prepare + 35 รอ batch = 58 น. = ชิดขอบ 60 เกินไป (batch ช้าอีกนิดเดียวก็โดนตัด)
-    timeout-minutes: 80
+    # 11-28: 80 → 120 · auto_max 20 → 100 ⇒ prepare ~5 → ~25 น. · 21 ตรวจ + 25 prepare + 50 รอ batch = 96 น.
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -113,7 +117,7 @@ jobs:
         run: |
           python scripts/gen_earnings_brief.py --stale \
             --impact=${{ github.event.inputs.rank_min || '50' }} \
-            --auto-max=${{ github.event.inputs.auto_max || '20' }} \
+            --auto-max=${{ github.event.inputs.auto_max || '100' }} \
             --recent-only=${{ steps.mode.outputs.recent }}
           # 🔴 ค่าหลัง `||` คือค่าที่ **รอบ schedule ใช้จริง** — ตอน cron ยิง `github.event.inputs.*`
           #    ว่างเปล่า ทำให้ `default:` ในบล็อก inputs **ไม่มีผลเลย** (มีผลเฉพาะตอนกดมือ)
@@ -134,12 +138,12 @@ jobs:
         run: |
           echo "▶ auto-generate: $AUTO"
           # --skip-fresh = กันจ่ายซ้ำอีกชั้น (เช็คใน prepare() ก่อนยิง Claude)
-          # 🪙 08-09: --batch = Batch API ราคาครึ่งเดียว ($0.15 → $0.075/บรีฟ ≈ ฿2.5)
+          # 🪙 08-09: --batch = Batch API ราคาครึ่งเดียว · 11-08 Haiku 5.5 ≈ $0.006/บรีฟ (≈ ฿0.2)
           #    งานรายสัปดาห์รอได้ · submit เสร็จ poll จนจบ แล้ว step rag-embed/กระดิ่งทำงานต่อในรันเดียว
-          #    wait-min=35: job timeout 80 น. − step ตรวจ ~21 น. (เต็มกอง) − prepare ~5 น. = เหลือ ~54 เผื่อไว้เยอะ
-          #    ถ้าไม่จบใน 35 น. → emit `pending_batch` (Telegram เตือน) แล้วเก็บผลด้วย
+          #    wait-min=50 (11-28 เดิม 35): job timeout 120 น. − ตรวจ ~21 น. − prepare ≤~25 น. (เพดาน 100) = เหลือ ~74
+          #    ถ้าไม่จบใน 50 น. → emit `pending_batch` (Telegram เตือน) แล้วเก็บผลด้วย
           #    workflow "Earnings Brief — generate / check" mode=batch-collect
-          python scripts/gen_earnings_brief.py $AUTO --skip-fresh --batch --wait-min=35
+          python scripts/gen_earnings_brief.py $AUTO --skip-fresh --batch --wait-min=50
 
       # auto-embed: บรีฟใหม่ → rag_chunks + flush qa_cache ทันที → RAY ตอบไตรมาสใหม่ได้ในรันเดียว
       - name: Auto-embed generated briefs (Voyage free)
@@ -189,7 +193,7 @@ jobs:
           # 🔴 PENDING ต้องเช็ค **ก่อน** GEN — batch ที่ poll ไม่ทันคืน generated ว่าง
           #    ถ้าไม่ดักตรงนี้ ข้อความจะกลายเป็น "ไม่มีบรีฟค้างงวด" ทั้งที่จ่ายเงินไปแล้วและงานค้างอยู่
           if [ -n "${PENDING:-}" ]; then
-            DONE=$(printf '⏳ batch ยังไม่จบใน 35 นาที — ยังไม่เข้า DB / ยังไม่เด้งกระดิ่ง\n   เก็บผล: Actions → "Earnings Brief — generate / check" → mode=batch-collect\n   batch_id = %s' "$PENDING")
+            DONE=$(printf '⏳ batch ยังไม่จบใน 50 นาที — ยังไม่เข้า DB / ยังไม่เด้งกระดิ่ง\n   เก็บผล: Actions → "Earnings Brief — generate / check" → mode=batch-collect\n   batch_id = %s' "$PENDING")
           elif [ -n "${GEN:-}" ]; then
             DONE="🤖 เจนอัตโนมัติแล้ว (Batch -50%): ${GEN}"
           elif [ -n "${AUTO_LIST:-}" ]; then
@@ -197,7 +201,7 @@ jobs:
           else
             DONE="✅ ไม่มีบรีฟค้างงวด"
           fi
-          MESSAGE=$(printf "📑 DaddyInvestor — บรีฟงบรอบสัปดาห์\n\n%s\n\n🕑 เกินเพดาน รอเคาะ %s ตัว:\n%s\n\nเคาะเอง: Actions → \"Earnings Brief — generate / check\" → mode=generate (~\$0.15/ตัว)\nUTC: %s" \
+          MESSAGE=$(printf "📑 DaddyInvestor — บรีฟงบรอบสัปดาห์\n\n%s\n\n🕑 เกินเพดาน รอเคาะ %s ตัว:\n%s\n\nเคาะเอง: Actions → \"Earnings Brief — generate / check\" → mode=batch + ใส่ symbols (~\$0.006/ตัว)\nUTC: %s" \
             "$DONE" "${HELD_COUNT:-0}" "${HELD_LIST:--}" "$(date -u '+%Y-%m-%d %H:%M')")
           printf "%s\n" "$MESSAGE"
           if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
