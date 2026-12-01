@@ -1079,10 +1079,6 @@
    "sector": null
   },
   {
-   "symbol": "KVUE",
-   "sector": null
-  },
-  {
    "symbol": "KDP",
    "sector": null
   },
@@ -1388,6 +1384,10 @@
   },
   {
    "symbol": "OXY",
+   "sector": null
+  },
+  {
+   "symbol": "OKTA",
    "sector": null
   },
   {
