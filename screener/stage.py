@@ -20,7 +20,8 @@ def analyze_stage(candles, ma_period, tf):
        เดิม Python drift จากเว็บ 2 จุด (ไม่ได้ port W1-10 Fix#3/#5): เกณฑ์ slope 0.25 ทุก TF (เว็บ 0.25/0.6/1.2)
        + แบ่ง S1/S3 ในโซน transition ด้วยตำแหน่งในช่วงอย่างเดียว (เว็บดูทิศเส้นด้วย) ⇒ สแกน ≠ หน้าเว็บ
        + กฎ "ราคาห่างเส้นเกิน ±15%" (FAR_FROM_MA_PCT) · เหตุผลเต็มที่ stage-engine.js
-       ⚠️ แก้สูตรที่ไหน ต้องแก้ครบ 3 สำเนา (เว็บ · scripts/scan_nasdaq_screener.py · screener-repo/screener/stage.py)
+       + 12-18 S4 ต้องหลุดกรอบก่อน (s4_pending)
+       ⚠️ แก้สูตรที่ไหน ต้องแก้ครบทุกสำเนา (เว็บ · my-portfolio/watchlist · scripts/scan_nasdaq_screener.py · screener-repo/screener/stage.py · daddy-screener)
           tests/stage_far_from_ma_parity.mjs เทียบ stage + confidence ทั้ง 3 บนชุดสุ่มหลายร้อยชุด"""
     n = len(candles)
     if n < ma_period + 10:
@@ -56,6 +57,39 @@ def analyze_stage(candles, ma_period, tf):
     ma_falling = slope4 < -slope_th
     ma_flat = not ma_rising and not ma_falling
 
+    # 📉 12-18 (โอบ "ตามแนะนำ"): S4 ต้อง "หลุดกรอบ" ก่อน (Weinstein) — mirror stage-engine.js ทุกบรรทัด · เหตุผลเต็มที่นั่น
+    #   ใต้เส้นที่ชี้ลง แต่ช่วงที่อยู่ใต้เส้นยังไม่มีแท่งไหนปิดต่ำกว่าจุดต่ำสุดของกรอบ (13 สัปดาห์ · 65 วัน · 3 เดือน)
+    #   → ยังไม่ใช่ S4 · โซน transition: เพิ่งลงจากขาขึ้น = S3 · ไม่ใช่ = S1 · ใต้เส้นเกิน 15% = S4 เลย (กฎ 11-22)
+    brk_n = 3 if tf == "1mo" else 65 if tf == "1d" else 13
+    brk_pre = 1 if tf == "1mo" else 20 if tf == "1d" else 4
+    s4_pending = False
+    from_uptrend = None
+    if not above_ma and ma_falling and price_vs_ma >= -FAR_FROM_MA_PCT:
+        def ma_at(t):
+            return ma[t - (ma_period - 1)]   # ma[0] = แท่งที่ ma_period-1
+        start, other = n - 1, 0
+        for t in range(n - 1, ma_period - 2, -1):
+            if closes[t] < ma_at(t):
+                start, other = t, 0
+            else:
+                other += 1
+                if other >= 2:
+                    break
+        # หลุด = (ก) ปิดต่ำกว่าจุดต่ำสุดของ brk_n แท่งก่อนหน้าตัวมันเอง · (ข) หรือต่ำกว่าจุดต่ำสุดของกรอบก่อนลงมาใต้เส้น (ไหลลงช้า ๆ)
+        s0 = max(brk_n, start - brk_pre)
+        support = min(x["low"] for x in candles[s0 - brk_n:s0])
+        broke = False
+        for u in range(n - 1, s0 - 1, -1):
+            lo = min(x["low"] for x in candles[u - brk_n:u])
+            if closes[u] < lo or closes[u] < support:
+                broke = True
+                break
+        if not broke:
+            s4_pending = True
+            q1, q2 = n - 1 - brk_n, n - 1 - 2 * brk_n
+            if q2 >= ma_period - 1:
+                from_uptrend = ma_at(q1) > ma_at(q2)
+
     if above_ma and ma_rising:
         stage = 2
         c = 55
@@ -71,7 +105,7 @@ def analyze_stage(candles, ma_period, tf):
         if pos_range > 85: c += 5
         confidence = min(c, 95)
 
-    elif not above_ma and ma_falling:
+    elif not above_ma and ma_falling and not s4_pending:
         stage = 4
         c = 55
         if slope4 < -0.5: c += 7
@@ -99,7 +133,11 @@ def analyze_stage(candles, ma_period, tf):
         # โซน transition (เท่าเว็บ W1-10 Fix#3): เส้นแบน หรือเส้นสวนทางกับฝั่งราคา
         #   เส้นชี้ขึ้นแต่ราคาอยู่ใต้ = เริ่มงอขึ้น → S1 · เส้นชี้ลงแต่ราคาอยู่เหนือ = เริ่มหักหัว → S3
         #   เส้นแบน → ดูตำแหน่งในช่วง 1 ปี (ครึ่งบน = ยอด · ครึ่งล่าง = ฐาน)
-        top_zone = ma_falling or (ma_flat and pos_range > 50)
+        #   📉 12-18 ใต้เส้นแต่ยังไม่หลุดกรอบ → ทิศเส้นเมื่อ 1 กรอบก่อน (มาจากขาขึ้น = ยอด S3) · ข้อมูลไม่พอ → ตำแหน่งในช่วง
+        if s4_pending:
+            top_zone = from_uptrend if from_uptrend is not None else pos_range > 50
+        else:
+            top_zone = ma_falling or (ma_flat and pos_range > 50)
         if not top_zone:
             stage = 1
             c = 42
