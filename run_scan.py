@@ -24,7 +24,7 @@ from screener.fetch_yahoo import fetch_daily, resample, MIN_CANDLES, congestion_
 from screener.scoring import evaluate, INDEX_FOR
 from screener.patterns import detect_reversals
 from screener.stage import analyze_stage, MA_PERIOD
-from screener.levels import build_levels_row
+from screener.levels import build_levels_row, compute_levels_snapshot
 from screener.elliott import wave_code
 from screener.indicators import rsi_wilder
 
@@ -127,16 +127,17 @@ def scan(universe, limit=None, throttle=0.25, shard=None):
             reversals.extend(rev)
             # proximity levels — คำนวณ "ทุกตัว" ไม่ใช่แค่ที่ผ่าน gate breakout (0 fetch เพิ่ม)
             wa = analyze_stage(weekly, MA_PERIOD["1wk"], "1wk")
+            snap = compute_levels_snapshot(symbol, daily)   # แนวครบชุด (ไม่กรองระยะ) — คำนวณครั้งเดียวใช้ 2 ที่
             lv = build_levels_row(
                 symbol, daily, sector=item.get("sector"),
                 w_stage=(wa["stage"] if wa else None),
                 setup=(row["setup"] if row else None),
                 signal=(row["signal"] if row else None),
-                reversal_rows=rev)
+                reversal_rows=rev, snapshot=snap)
             if lv:
                 levels.append(lv)
             if build_table:                # แถว quant สำหรับ "ทุกตัว" (ไม่ผ่าน gate ก็ยังลง table)
-                trow = build_table_row(symbol, daily, weekly, monthly, wa, row, lv, rev)
+                trow = build_table_row(symbol, daily, weekly, monthly, wa, row, lv, rev, level_all=snap)
                 if trow:
                     table.append(trow)
             if row:
@@ -171,7 +172,7 @@ def _pace(throttle):
     return max(0.0, throttle + random.uniform(-0.1, 0.1)) + congestion_penalty()
 
 
-def build_table_row(symbol, daily, weekly, monthly, wa, row, rev_lv, rev):
+def build_table_row(symbol, daily, weekly, monthly, wa, row, rev_lv, rev, level_all=None):
     """แถว quant compact (array) สำหรับ master table us-all — ทุกตัวที่ candle พอ + floor กันเศษ
     floor: dv20 ≥ $1M และ close ≥ $1 (กัน penny/ไม่มีสภาพคล่องจริง) · คืน None ถ้าตก floor
     คอลัมน์ (ดู TABLE_COLUMNS): [sym, close, dv20m, d_stage, w_stage, m_stage, w_conf, score, setup, near, rev, ew,
@@ -190,7 +191,10 @@ def build_table_row(symbol, daily, weekly, monthly, wa, row, rev_lv, rev):
     `s1` `r1` `rsi` (Universe v2 · 2026-10-04) — ตาราง Universe แบบใหม่โชว์ "ราคา · แนวรับ · แนวต้าน · RSI"
     ต่อแถว (แบบหน้ารายการโปรด) + ชิป RSI ต่ำกว่า 30 / สูงกว่า 80
     · `s1` `r1` = ราคาแนวรับ 1 / แนวต้าน 1 **คัดลอกจาก rev_lv ตรง ๆ** (เหตุผลเดียวกับ ds2/dr2 ข้างบน —
-      alert contract) · rev_lv = None (แนวใกล้สุดไกลเกิน NEAR_EMIT_BAND) ⇒ None ทั้งคู่ เว็บโชว์ "—"
+      alert contract) · rev_lv = None (แนวใกล้สุดไกลเกิน NEAR_EMIT_BAND) ⇒ คัดลอกจาก `level_all`
+      (= compute_levels_snapshot ชุดเดียวกับที่ build_levels_row ใช้ ก่อนกรองแบนด์) · ไม่ส่ง level_all = None ทั้งคู่
+      12-18: เดิม None เสมอเมื่อไกลเกินแบนด์ ⇒ NVDA และอีก 145 ตัวขึ้น "—" ทั้งที่หน้ากราฟมีแนวชุดเดียวกัน
+      ⚠️ near/nd/ds2/dr2/dav ยังมาจาก rev_lv เท่านั้น (near == None ⇔ ไม่มีแถวใน -levels.json — เว็บพึ่งความหมายนี้)
     · `rsi` = RSI 14 วัน (Wilder) จาก daily close ชุดเดียวกับที่ scan ใช้ · ปัด 1 ตำแหน่ง
       สูตรเดียวกับ app.js rsi() เป๊ะ (screener/indicators.py · ล็อกด้วย tests/test_rsi.py)"""
     if len(daily) < 20:
@@ -226,8 +230,9 @@ def build_table_row(symbol, daily, weekly, monthly, wa, row, rev_lv, rev):
     dav = dist.get("avwap5y")
     nd = rev_lv["nearest"]["dist_pct"] if rev_lv else None       # ระยะถึงแนวที่ใกล้สุด (คู่กับ `near`)
     # Universe v2 — ราคาแนว (คัดลอก ไม่คำนวณใหม่) + RSI รายวัน · ตัวเดียวพังห้ามล้มทั้งแถว
-    s1 = rev_lv.get("s1") if rev_lv else None
-    r1 = rev_lv.get("r1") if rev_lv else None
+    lv_src = rev_lv or level_all
+    s1 = lv_src.get("s1") if lv_src else None
+    r1 = lv_src.get("r1") if lv_src else None
     try:
         rv = rsi_wilder([c["close"] for c in daily])
         rsi = round(rv, 1) if rv is not None else None

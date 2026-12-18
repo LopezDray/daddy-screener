@@ -71,6 +71,16 @@ def test_name_filter():
     check(b._keep_by_name("XYZ 5.5% Notes due 2030") is False, "Notes ตัด")
     check(b._keep_by_name("ABC Preferred Series A") is False, "Preferred ตัด")
     check(b._keep_by_name("Bank Dep Shares 6.5% Cumulative Redeemable Pfd") is False, "Pfd/Cumulative/% ตัด")
+    # 12-18: ต้องจับทั้งคำ — เดิม "Unit" ติดคำว่า UnitedHealth ⇒ UNH/UPS/UAL/URI ไม่เคยอยู่ใน Universe
+    for nm in ("UnitedHealth Group Incorporated Common Stock", "United Parcel Service, Inc. Common Stock",
+               "United Airlines Holdings, Inc. - Common Stock", "United Rentals, Inc. Common Stock",
+               "United Therapeutics Corporation - Common Stock", "Unity Software Inc. Common Stock",
+               "Rightmove Holdings Common Stock", "Notable Labs, Ltd. - Common Stock",
+               "Constellation Energy Corporation - Common Stock", "Sandisk Corporation - Common Stock"):
+        check(b._keep_by_name(nm) is True, f"หุ้นสามัญชื่อขึ้นต้นคล้ายคำต้องห้าม เก็บ: {nm}")
+    for nm in ("Foo Acquisition Corp - Units", "Foo Acquisition Corp - Rights", "Foo Acquisition Corp - Warrants",
+               "Foo Corp 7.00% Senior Notes due 2031", "Foo Corp Debentures due 2040", "Foo Corp When-Issued"):
+        check(b._keep_by_name(nm) is False, f"พหูพจน์/ทั้งคำยังตัด: {nm}")
 
 
 def test_parse():
@@ -94,10 +104,48 @@ def test_parse():
     check(not any(x.startswith("GHI") for x in ol), "GHI preferred ตัด")
 
 
+def test_rescue_index_members():
+    """หุ้นในดัชนีที่ตัวกรองตัดทิ้ง = ดึงกลับ + บอกเหตุผล · ETF/test issue/ไม่มีในไฟล์ = ไม่ดึง"""
+    print("rescue_index_members:")
+    dropped = {}
+    nl = b.parse_nasdaq_listed(NASDAQ_FIXTURE, dropped)
+    ol = b.parse_other_listed(OTHER_FIXTURE + "\nUNH|UnitedHealth Group Incorporated Common Stock|N|UNH|N|100|N|UNH", dropped)
+    check("UNH" in ol, "UNH (UnitedHealth) ผ่านตัวกรองชื่อแล้ว ไม่ต้องพึ่งการดึงกลับ")
+    check(dropped.get("DEFN") == "financial status D", f"บันทึกเหตุผลตัวที่โดนตัด (DEFN: {dropped.get('DEFN')})")
+    check("QQQ" not in dropped and "ZZZT" not in dropped, "ETF / test issue ไม่ถูกบันทึกเป็นตัวดึงกลับได้")
+    check(not any(k.startswith(("FOO", "BAR", "BAZ", "GHI")) for k in dropped), "warrant/unit/right/preferred ไม่ถูกบันทึก (map_symbol ตัดก่อน)")
+    syms = b._dedupe(nl + ol)
+    members = {"AAPL", "DEFN", "QQQ", "ZZZT", "GONE"}
+    out, rescued, missing = b.rescue_index_members(syms, dropped, members)
+    check("DEFN" in out and rescued == {"DEFN": "financial status D"}, f"DEFN อยู่ในดัชนี → ดึงกลับ ({rescued})")
+    check("QQQ" not in out and "ZZZT" not in out, "ETF / test issue ในดัชนี → ไม่ดึง")
+    check(missing == ["GONE", "QQQ", "ZZZT"], f"ไม่มีในไฟล์ (หรือเป็น ETF/test) → รายงาน ไม่ดึง ({missing})")
+    check(out.count("AAPL") == 1, "ตัวที่มีอยู่แล้วไม่ซ้ำ")
+    out2, r2, m2 = b.rescue_index_members(syms, dropped, set())
+    check(out2 == syms and not r2 and not m2, "ไม่มีไฟล์ดัชนี = รายชื่อเดิมเป๊ะ")
+
+
+def test_load_index_members():
+    print("load_index_members:")
+    import json
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "sp500.json"), "w", encoding="utf-8") as f:
+            json.dump({"universe": "sp500", "symbols": [{"symbol": "UNH", "sector": None}, {"symbol": "BRK-B"}]}, f)
+        with open(os.path.join(d, "nasdaq100.json"), "w", encoding="utf-8") as f:
+            f.write("{พัง")
+        got = b.load_index_members(d)
+    check(got == {"UNH", "BRK-B"}, f"อ่านไฟล์ดัชนี · ไฟล์พัง/หาย = ข้าม ({got})")
+    real = b.load_index_members()
+    check({"NVDA", "UNH"} <= real, "ไฟล์ดัชนีจริงใน repo มี NVDA + UNH")
+
+
 def main():
     test_map_symbol()
     test_name_filter()
     test_parse()
+    test_rescue_index_members()
+    test_load_index_members()
     print(f"\n{'ALL PASS ✅' if _fail == 0 else f'{_fail} FAIL ❌'}")
     sys.exit(1 if _fail else 0)
 
