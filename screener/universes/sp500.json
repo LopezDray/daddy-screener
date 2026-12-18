@@ -31,10 +31,6 @@
    "sector": null
   },
   {
-   "symbol": "AES",
-   "sector": null
-  },
-  {
    "symbol": "AFL",
    "sector": null
   },
@@ -248,10 +244,6 @@
   },
   {
    "symbol": "BBY",
-   "sector": null
-  },
-  {
-   "symbol": "TECH",
    "sector": null
   },
   {
@@ -1579,6 +1571,10 @@
    "sector": null
   },
   {
+   "symbol": "RKT",
+   "sector": null
+  },
+  {
    "symbol": "ROK",
    "sector": null
   },
@@ -1632,6 +1628,10 @@
   },
   {
    "symbol": "NOW",
+   "sector": null
+  },
+  {
+   "symbol": "SN",
    "sector": null
   },
   {

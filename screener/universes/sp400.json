@@ -1091,6 +1091,10 @@
    "sector": null
   },
   {
+   "symbol": "PAYC",
+   "sector": null
+  },
+  {
    "symbol": "PB",
    "sector": null
   },
@@ -1196,6 +1200,10 @@
   },
   {
    "symbol": "RH",
+   "sector": null
+  },
+  {
+   "symbol": "RIG",
    "sector": null
   },
   {
@@ -1315,10 +1323,6 @@
    "sector": null
   },
   {
-   "symbol": "SN",
-   "sector": null
-  },
-  {
    "symbol": "SNX",
    "sector": null
   },
@@ -1372,10 +1376,6 @@
   },
   {
    "symbol": "SYNA",
-   "sector": null
-  },
-  {
-   "symbol": "TCBI",
    "sector": null
   },
   {
@@ -1435,6 +1435,10 @@
    "sector": null
   },
   {
+   "symbol": "TXCP",
+   "sector": null
+  },
+  {
    "symbol": "TXNM",
    "sector": null
   },
@@ -1472,10 +1476,6 @@
   },
   {
    "symbol": "UTHR",
-   "sector": null
-  },
-  {
-   "symbol": "VAL",
    "sector": null
   },
   {
