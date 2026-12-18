@@ -262,13 +262,15 @@ def _pick_reversal(reversal_rows):
             "bias": best.get("bias")}
 
 
-def build_levels_row(symbol, daily, sector=None, w_stage=None, setup=None,
-                     signal=None, reversal_rows=None):
-    """
-    คืน proximity row 1 ตัว (dict) หรือ None ถ้า:
-      - candle ไม่พอ / ราคาอ้างอิงไม่ได้
-      - ปิดห่างจากทุกแนวเกิน NEAR_EMIT_BAND (= ไม่อยู่ในแนวพิจารณา)
-    """
+def compute_levels_snapshot(symbol, daily):
+    """แนวครบชุดของหุ้น 1 ตัว **ไม่กรองระยะ** — {ref_close, s1, s2, r1, r2, avwap5y, dist, nearest} | None
+    (candle ไม่พอ / ราคาอ้างอิงไม่ได้)
+
+    แยกออกมา 12-18 (โอบ "universe ทำไม nvda ไม่แสดงผล"): ตาราง Universe เคยได้ราคาแนวรับ/ต้าน 1 เฉพาะหุ้น
+    ที่ผ่านแบนด์ ±NEAR_EMIT_BAND ของเครื่องสแกน "ใกล้แนว" ⇒ หุ้นเหวี่ยงแรง (NVDA 17 ธ.ค. ปิด 137.77 ·
+    รับ 1 124.50 −9.6% · ต้าน 1 159.98 +16.1%) ขึ้น "—" ทั้งที่หน้ากราฟ/แจ้งเตือนมีแนวชุดเดียวกันนี้ (146 ตัว · 3.9%)
+    ⇒ build_levels_row ใช้ snapshot นี้แล้วค่อยกรองแบนด์ (ไฟล์ -levels.json เหมือนเดิมทุกไบต์) ·
+      build_table_row หยิบ s1/r1 จาก snapshot เดียวกันเมื่อไม่ผ่านแบนด์ — ตัวเลขชุดเดียวกัน ไม่คำนวณใหม่ (alert contract)"""
     s1, s2, r1, r2, ref_close = compute_dynamic_levels(daily, symbol=symbol)
     if ref_close is None:
         return None
@@ -283,16 +285,31 @@ def build_levels_row(symbol, daily, sector=None, w_stage=None, setup=None,
             dist[k] = dp
             if nearest is None or abs(dp) < abs(nearest[1]):
                 nearest = (k, dp)
+    return {"ref_close": ref_close, "s1": s1, "s2": s2, "r1": r1, "r2": r2, "avwap5y": avwap,
+            "dist": dist, "nearest": nearest}
 
+
+def build_levels_row(symbol, daily, sector=None, w_stage=None, setup=None,
+                     signal=None, reversal_rows=None, snapshot=None):
+    """
+    คืน proximity row 1 ตัว (dict) หรือ None ถ้า:
+      - candle ไม่พอ / ราคาอ้างอิงไม่ได้
+      - ปิดห่างจากทุกแนวเกิน NEAR_EMIT_BAND (= ไม่อยู่ในแนวพิจารณา)
+    `snapshot` = ผลของ compute_levels_snapshot(symbol, daily) ที่คำนวณไว้แล้ว (ไม่ส่ง = คำนวณเอง)
+    """
+    snap = snapshot if snapshot is not None else compute_levels_snapshot(symbol, daily)
+    if not snap:
+        return None
+    nearest = snap["nearest"]
     if not nearest or abs(nearest[1]) > NEAR_EMIT_BAND:
         return None
 
     return {
         "symbol": symbol,
         "sector": sector,
-        "close": round(ref_close, 2),
-        "s1": s1, "s2": s2, "r1": r1, "r2": r2, "avwap5y": avwap,
-        "dist": dist,                                   # signed % (ปิดเทียบแต่ละแนว)
+        "close": round(snap["ref_close"], 2),
+        "s1": snap["s1"], "s2": snap["s2"], "r1": snap["r1"], "r2": snap["r2"], "avwap5y": snap["avwap5y"],
+        "dist": snap["dist"],                           # signed % (ปิดเทียบแต่ละแนว)
         "nearest": {"level": nearest[0], "dist_pct": nearest[1]},
         "w_stage": w_stage,                             # บริบท stage รายสัปดาห์
         "setup": setup,                                 # "breakout" | "building" | None

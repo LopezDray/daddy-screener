@@ -45,11 +45,19 @@ _WHENISSUED = re.compile(r"^WI$")         # .WI
 _CLASS = re.compile(r"^[ABC]$")
 
 # ชื่อหลักทรัพย์ที่ = ไม่ใช่หุ้นสามัญ (กันเคสที่ suffix ไม่ชัด — โดยเฉพาะ preferred series A/B/C)
+# 🔴 12-18: ต้องจับ "ทั้งคำ" (\b ปิดท้าย + พหูพจน์ s?) — เดิมไม่มี \b ท้าย ⇒ "Unit" ไปติดคำว่า **Unit**edHealth /
+#    **Unit**ed Parcel / **Unit**ed Airlines / **Unit**ed Rentals / **Unit**y Software · "Right…" "Note…" ก็โดนแบบเดียวกัน
+#    ⇒ UNH UPS UAL URI UTHR U … ไม่เคยอยู่ใน Universe เลยตั้งแต่มีไฟล์ (ผู้ใช้ค้น UNH ไม่เจอ)
 _NAME_JUNK = re.compile(
-    r"\b(warrant|right|unit|preferred|pfd|depositary|debenture|note|"
-    r"cumulative|redeemable|when[-\s]?issued|contingent value)|%",
+    r"\b(warrants?|rights?|units?|preferred|pfd|depositary|debentures?|notes?|"
+    r"cumulative|redeemable|when[-\s]?issued|contingent value)\b|%",
     re.I,
 )
+
+# รายชื่อดัชนี (update_universes.py · Wikipedia · รันก่อนสคริปต์นี้ใน workflow เดียวกัน) = หลักฐานว่าเป็นหุ้นสามัญจริง
+#   ตัวไหนอยู่ในดัชนีแต่ตัวกรองชื่อ/สถานะการเงินตัดทิ้ง ⇒ ดึงกลับ + พิมพ์เหตุผลลง log (กันตัวกรองพลาดเงียบอีก)
+#   ETF / test issue / ไม่มีในไฟล์ NASDAQ Trader เลย = ไม่ดึง (อาจถูกซื้อกิจการ/ถอนตลาดแล้ว — Wikipedia ตามไม่ทัน)
+INDEX_UNIVERSES = ("nasdaq100", "sp500", "sp400", "sp600")
 _NAME_ADR = re.compile(r"\b(ADR|American Depositary|ADS)\b", re.I)
 
 _VALID_SYMBOL = re.compile(r"^[A-Z][A-Z\-]{0,6}$")
@@ -89,9 +97,11 @@ def _keep_by_name(name):
     return not _NAME_JUNK.search(name)
 
 
-def _parse(text, symbol_idx, etf_idx, test_idx, name_idx, fin_idx=None, nextshares_idx=None):
+def _parse(text, symbol_idx, etf_idx, test_idx, name_idx, fin_idx=None, nextshares_idx=None,
+           dropped=None):
     """parse pipe-delimited NASDAQ Trader file → list[symbol] (กรองแล้ว)
-    row สุดท้าย 'File Creation Time...' = ข้าม (ไม่มี field ครบ)"""
+    row สุดท้าย 'File Creation Time...' = ข้าม (ไม่มี field ครบ)
+    `dropped` (dict) = เก็บ {symbol: เหตุผล} ของตัวที่โดนตัดด้วยสถานะการเงิน/ชื่อ (ให้ rescue_index_members ใช้)"""
     need = max(i for i in (symbol_idx, etf_idx, test_idx, name_idx, fin_idx, nextshares_idx)
                if i is not None)
     out = []
@@ -107,9 +117,15 @@ def _parse(text, symbol_idx, etf_idx, test_idx, name_idx, fin_idx=None, nextshar
             continue
         if nextshares_idx is not None and cols[nextshares_idx].strip().upper() == "Y":
             continue                                    # NextShares (ETMF) → ตัด
-        if fin_idx is not None and cols[fin_idx].strip().upper() not in ("N", ""):
-            continue                                    # Financial Status ไม่ Normal → ตัด
-        if not _keep_by_name(cols[name_idx].strip()):
+        fin = cols[fin_idx].strip().upper() if fin_idx is not None else ""
+        name = cols[name_idx].strip()
+        reason = (f"financial status {fin}" if fin not in ("N", "")          # Financial Status ไม่ Normal → ตัด
+                  else None if _keep_by_name(name) else f"ชื่อ '{name}'")    # ชื่อบ่งชี้ว่าไม่ใช่หุ้นสามัญ → ตัด
+        if reason:
+            if dropped is not None:
+                ds = map_symbol(cols[symbol_idx])
+                if ds:
+                    dropped.setdefault(ds, reason)
             continue
         sym = map_symbol(cols[symbol_idx])
         if sym:
@@ -117,14 +133,50 @@ def _parse(text, symbol_idx, etf_idx, test_idx, name_idx, fin_idx=None, nextshar
     return out
 
 
-def parse_nasdaq_listed(text):
+def parse_nasdaq_listed(text, dropped=None):
     # Symbol|Security Name|Market Category|Test Issue|Financial Status|Round Lot Size|ETF|NextShares
-    return _parse(text, symbol_idx=0, etf_idx=6, test_idx=3, name_idx=1, fin_idx=4, nextshares_idx=7)
+    return _parse(text, symbol_idx=0, etf_idx=6, test_idx=3, name_idx=1, fin_idx=4, nextshares_idx=7,
+                  dropped=dropped)
 
 
-def parse_other_listed(text):
+def parse_other_listed(text, dropped=None):
     # ACT Symbol|Security Name|Exchange|CQS Symbol|ETF|Round Lot Size|Test Issue|NASDAQ Symbol
-    return _parse(text, symbol_idx=0, etf_idx=4, test_idx=6, name_idx=1)
+    return _parse(text, symbol_idx=0, etf_idx=4, test_idx=6, name_idx=1, dropped=dropped)
+
+
+def load_index_members(universe_dir=UNIVERSE_DIR, names=INDEX_UNIVERSES):
+    """set ของ symbol ในไฟล์ดัชนี (รูปแบบ Yahoo เดียวกับ map_symbol: BRK-B) · ไฟล์หาย/พัง = ข้ามไฟล์นั้น"""
+    out = set()
+    for n in names:
+        try:
+            with open(os.path.join(universe_dir, f"{n}.json"), encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        for item in data.get("symbols", []) if isinstance(data, dict) else data:
+            sym = item if isinstance(item, str) else (item or {}).get("symbol")
+            if sym:
+                out.add(str(sym).strip().upper())
+    return out
+
+
+def rescue_index_members(syms, dropped, members):
+    """ดึงหุ้นในดัชนีที่ตัวกรองตัดทิ้งกลับเข้ารายชื่อ · คืน (list ใหม่, rescued dict, missing list)
+    rescued = อยู่ใน `dropped` (ตัดด้วยชื่อ/สถานะการเงิน) · missing = ไม่อยู่ในไฟล์ NASDAQ Trader เลย (ไม่ดึง)"""
+    have = set(syms)
+    rescued = {s: dropped[s] for s in sorted(members) if s not in have and s in dropped}
+    missing = sorted(s for s in members if s not in have and s not in dropped)
+    return list(syms) + list(rescued), rescued, missing
+
+
+def _report(rescued, missing):
+    if rescued:
+        print(f"[universe] ดึงกลับ {len(rescued)} ตัว (อยู่ในดัชนี แต่ตัวกรองตัดทิ้ง — ตรวจตัวกรองถ้าเยอะผิดปกติ):")
+        for s, why in rescued.items():
+            print(f"    + {s}: {why}")
+    if missing:
+        print(f"[universe] ⚠️ หุ้นในดัชนี {len(missing)} ตัว ไม่มีในไฟล์ NASDAQ Trader เลย "
+              f"(ถูกซื้อกิจการ/เปลี่ยนชื่อ/Wikipedia ยังไม่อัปเดต?): {' '.join(missing)}")
 
 
 def _dedupe(items):
@@ -137,9 +189,12 @@ def _dedupe(items):
 
 
 def build():
-    nl = parse_nasdaq_listed(_get(NASDAQ_LISTED_URL))
-    ol = parse_other_listed(_get(OTHER_LISTED_URL))
+    dropped = {}
+    nl = parse_nasdaq_listed(_get(NASDAQ_LISTED_URL), dropped)
+    ol = parse_other_listed(_get(OTHER_LISTED_URL), dropped)
     syms = _dedupe(nl + ol)
+    syms, rescued, missing = rescue_index_members(syms, dropped, load_index_members())
+    _report(rescued, missing)
     syms.sort()
     return syms
 

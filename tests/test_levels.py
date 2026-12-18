@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from screener.levels import (  # noqa: E402
     NEAR_EMIT_BAND, build_levels_row, compute_avwap_5y, compute_dynamic_levels,
+    compute_levels_snapshot,
 )
 
 
@@ -108,6 +109,40 @@ def test_build_row_schema_and_band():
     print(f"✓ test_build_row_schema_and_band ({emitted}/40 emitted)")
 
 
+def test_snapshot_feeds_row_and_far_stocks():
+    """12-18 (NVDA ขึ้น "—" ในตาราง Universe): snapshot = แนวครบชุดก่อนกรองแบนด์
+    ① build_levels_row(snapshot=...) ต้องได้แถวเดียวกับไม่ส่ง snapshot ทุกไบต์ (ไฟล์ -levels.json ไม่เปลี่ยน)
+    ② แถวที่ emit: s1/r1/s2/r2/dist/nearest = ของ snapshot ตรง ๆ (ตัวเลขชุดเดียว ไม่คำนวณใหม่)
+    ③ หุ้นไกลทุกแนว (row None) ยังมี s1/r1 ใน snapshot — เคสที่ตาราง Universe เคยโชว์ "—" """
+    far = 0
+    for seed in range(1, 41):
+        daily = gen_daily(seed)
+        snap = compute_levels_snapshot("X", daily)
+        assert snap and snap["ref_close"], f"seed {seed}: snapshot ต้องมีค่าเมื่อแท่งพอ"
+        a = build_levels_row("X", daily, sector="Tech", w_stage=2)
+        b = build_levels_row("X", daily, sector="Tech", w_stage=2, snapshot=snap)
+        assert a == b, f"seed {seed}: ส่ง snapshot แล้วแถวเปลี่ยน"
+        if a is None:
+            assert abs(snap["nearest"][1]) > NEAR_EMIT_BAND, f"seed {seed}: ไม่ emit ทั้งที่อยู่ในแบนด์"
+        else:
+            for k in ("s1", "s2", "r1", "r2", "avwap5y"):
+                assert a[k] == snap[k], f"seed {seed}: {k} ไม่ตรง snapshot"
+            assert a["dist"] == snap["dist"] and a["nearest"]["dist_pct"] == snap["nearest"][1]
+    # เคสไกลทุกแนว: ราคาเด้ง +35% วันสุดท้าย (แบบ NVDA เด้ง 12% จากแนวรับ) — นับจากชุดสุ่มว่ากี่ชุดหลุดแบนด์
+    for seed in range(41, 400):
+        daily = gen_daily(seed)
+        jump = dict(daily[-1]); jump["close"] = round(daily[-1]["close"] * 1.35, 4)
+        jump["high"] = max(jump["high"], jump["close"]); jump["open"] = jump["close"]
+        daily = daily[:-1] + [jump]
+        snap = compute_levels_snapshot("X", daily)
+        if snap and build_levels_row("X", daily) is None:
+            far += 1
+            assert snap["s1"] and snap["r1"], f"seed {seed}: หุ้นไกลแนวต้องยังมี s1/r1 ใน snapshot"
+            assert snap["s1"] < snap["ref_close"] < snap["r1"], f"seed {seed}: s1 < ราคา < r1"
+    assert far > 0, "ต้องมีเคสไกลทุกแนวอย่างน้อย 1 (ไม่งั้นข้อ ③ ไม่ได้ตรวจอะไรเลย)"
+    print(f"✓ test_snapshot_feeds_row_and_far_stocks ({far} เคสไกลแนว)")
+
+
 def gen_daily_5y(seed, n=1300, start_price=50.0):
     """แท่งสังเคราะห์ ~5 ปี เฉพาะวันทำการ (จ-ศ) → weekly ≥ 200 สัปดาห์ = branch EMA200W มีค่าจริง"""
     random.seed(seed)
@@ -189,6 +224,7 @@ if __name__ == "__main__":
     test_levels_ordering()
     test_avwap()
     test_build_row_schema_and_band()
+    test_snapshot_feeds_row_and_far_stocks()
     test_levels_independent_of_history_beyond_lookback()
     test_weekly_window_is_calendar_year_not_252_bars()
     test_insufficient_candles()

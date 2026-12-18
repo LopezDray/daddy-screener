@@ -95,6 +95,20 @@ def main():
                               None, None, None, [])
     check(row2 is not None and row2[16] is None and row2[17] is None and row2[18] is not None,
           "ไม่มี levels row ⇒ s1/r1 = None แต่ rsi ยังมีค่า")
+    # 12-18: ไกลเกินแบนด์ (ไม่มีแถวใน -levels.json) แต่มีแนวครบชุด ⇒ s1/r1 มาจาก level_all
+    #   near/ds2/dr2/nd/dav ต้องยังเป็น None (near == None ⇔ ไม่มีแถวใน levels file — เว็บพึ่งความหมายนี้)
+    snap = {"s1": 124.5, "r1": 159.98, "dist": {"s1": 10.66, "s2": 16.51, "r1": -13.88}, "nearest": ("s1", 10.66)}
+    row3 = rs.build_table_row("FAR", daily, rs.resample(daily, "1wk"), rs.resample(daily, "1mo"),
+                              None, None, None, [], level_all=snap)
+    idx = {c: i for i, c in enumerate(cols)}
+    check(row3 is not None and row3[idx["s1"]] == 124.5 and row3[idx["r1"]] == 159.98,
+          "ไกลเกินแบนด์ + level_all ⇒ s1/r1 จากแนวครบชุด (NVDA 17 ธ.ค. เคยเป็น —)")
+    check(row3 is not None and all(row3[idx[k]] is None for k in ("near", "nd", "ds2", "dr2", "dav")),
+          "ไกลเกินแบนด์ ⇒ near/nd/ds2/dr2/dav ยัง None (ชิปใกล้แนว/การ์ดเจาะลึกไม่เปลี่ยน)")
+    row4 = rs.build_table_row("BOTH", daily, rs.resample(daily, "1wk"), rs.resample(daily, "1mo"),
+                              None, None, lv, [], level_all=snap)
+    check(row4 is not None and row4[idx["s1"]] == 99.1234 and row4[idx["r1"]] == 101.5,
+          "มีแถว levels ⇒ ใช้ของแถว levels ก่อน (level_all เป็นทางสำรองเท่านั้น)")
 
     print(f"\n{'✅' if not _fail else '❌'} test_rsi: {_pass} ผ่าน / {_fail} ตก")
     sys.exit(1 if _fail else 0)
