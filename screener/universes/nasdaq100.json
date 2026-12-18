@@ -151,10 +151,6 @@
    "sector": null
   },
   {
-   "symbol": "EA",
-   "sector": null
-  },
-  {
    "symbol": "EXC",
    "sector": null
   },
@@ -176,6 +172,10 @@
   },
   {
    "symbol": "GILD",
+   "sector": null
+  },
+  {
+   "symbol": "HONA",
    "sector": null
   },
   {
@@ -204,10 +204,6 @@
   },
   {
    "symbol": "KLAC",
-   "sector": null
-  },
-  {
-   "symbol": "KHC",
    "sector": null
   },
   {
@@ -252,6 +248,10 @@
   },
   {
    "symbol": "MSTR",
+   "sector": null
+  },
+  {
+   "symbol": "MRNA",
    "sector": null
   },
   {
@@ -351,6 +351,10 @@
    "sector": null
   },
   {
+   "symbol": "SPCX",
+   "sector": null
+  },
+  {
    "symbol": "SBUX",
    "sector": null
   },
@@ -388,10 +392,6 @@
   },
   {
    "symbol": "WMT",
-   "sector": null
-  },
-  {
-   "symbol": "WBD",
    "sector": null
   },
   {

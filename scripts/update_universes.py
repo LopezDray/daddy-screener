@@ -2,7 +2,8 @@
 """
 รีเฟรชรายชื่อหุ้นของแต่ละ universe (เดือนละครั้ง + trigger มือได้ตอนมี ad-hoc change) — $0 ไม่ใช้ FMP
 ทุก universe ดึงจาก Wikipedia (reliable, ไม่โดน datacenter-IP block เหมือน iShares)
-  NASDAQ100 → Wikipedia Nasdaq-100 components (large/growth)
+  NASDAQ100 → Wikipedia "List of NASDAQ-100 companies" (large/growth)
+              (ตารางรายชื่อย้ายออกจากหน้า Nasdaq-100 ไปหน้าแยก ~ก.ค.–ต.ค. 2026 → ลองหน้าใหม่ก่อน หน้าเดิมเป็นสำรอง)
   S&P 500   → large cap  | S&P 400 → mid cap | S&P 600 → small cap
   (S&P 500+400+600 = S&P Composite 1500 = คลุมตลาดสหรัฐแบบคัดกรอง)
 
@@ -18,7 +19,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNIVERSE_DIR = os.path.join(ROOT, "screener", "universes")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; daddy-screener/1.0)"}
 
-NASDAQ100_URL = "https://en.wikipedia.org/wiki/Nasdaq-100"
+NASDAQ100_URLS = (
+    "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies",   # ตารางรายชื่ออยู่ที่นี่ตั้งแต่ ~ปลาย 2026
+    "https://en.wikipedia.org/wiki/Nasdaq-100",                     # ที่เดิม — สำรองเผื่อย้ายกลับ
+)
 SP_URLS = {
     "sp500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
     "sp400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
@@ -46,8 +50,21 @@ def _is_ticker(s):
 
 
 def fetch_nasdaq100():
+    """ลองทีละหน้าใน NASDAQ100_URLS → คืนรายชื่อจากหน้าแรกที่เจอตาราง ~100 ตัว (ไม่เจอเลย = [] → _refresh คงไฟล์เดิม)"""
+    for url in NASDAQ100_URLS:
+        try:
+            best = parse_nasdaq100_html(_get(url))
+        except Exception as e:  # noqa: BLE001 — หน้าหนึ่งพัง ลองหน้าถัดไป
+            print(f"[universe] nasdaq100 {url} error: {e}")
+            continue
+        if best:
+            print(f"[universe] nasdaq100 ← {url}")
+            return best
+    return []
+
+
+def parse_nasdaq100_html(html):
     """Wikipedia Nasdaq-100 — ทน <tr class=...>, header-aware + column-scan fallback, เลือกตาราง ~100"""
-    html = _get(NASDAQ100_URL)
     tables = re.findall(r"<table[^>]*wikitable[^>]*>.*?</table>", html, re.S)
     picks = []
     for table in tables:
@@ -73,7 +90,7 @@ def fetch_nasdaq100():
     in_band = [p for p in picks if 90 <= len(p) <= 120]
     best = max(in_band, key=len) if in_band else []
     if not best:
-        print(f"[universe] nasdaq100 debug: no ~100 table · counts={[len(p) for p in picks]}")
+        print(f"[universe] nasdaq100 debug: no ~100 table · tables={len(tables)} counts={[len(p) for p in picks]}")
     return best
 
 

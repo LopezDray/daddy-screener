@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Refresh S&P500 + Russell2000 lists
+      - name: Refresh Nasdaq-100 + S&P 500/400/600 lists
         run: python scripts/update_universes.py
       - name: Build us-all universe (ทั้งตลาด US จาก NASDAQ Trader dir)
         run: python scripts/build_us_all.py
