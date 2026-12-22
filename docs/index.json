@@ -1,40 +1,40 @@
 {
- "generated_at": "2026-12-21T22:15:02.687849+00:00",
+ "generated_at": "2026-12-22T22:15:40.921133+00:00",
  "universes": {
   "nasdaq100": {
-   "updated": "2026-12-21T22:09:51.412633+00:00",
+   "updated": "2026-12-22T22:09:41.280017+00:00",
    "scanned": 101,
-   "grade_a": 4,
-   "grade_b": 15,
-   "near_levels": 97
+   "grade_a": 5,
+   "grade_b": 17,
+   "near_levels": 96
   },
   "sp500": {
-   "updated": "2026-12-21T22:13:15.779249+00:00",
+   "updated": "2026-12-22T22:12:36.986842+00:00",
    "scanned": 503,
-   "grade_a": 21,
-   "grade_b": 82,
-   "near_levels": 499
+   "grade_a": 23,
+   "grade_b": 90,
+   "near_levels": 498
   },
   "sp400": {
-   "updated": "2026-12-21T22:11:46.010234+00:00",
+   "updated": "2026-12-22T22:11:33.154259+00:00",
    "scanned": 400,
-   "grade_a": 12,
-   "grade_b": 53,
-   "near_levels": 396
+   "grade_a": 15,
+   "grade_b": 50,
+   "near_levels": 398
   },
   "sp600": {
-   "updated": "2026-12-21T22:12:40.390854+00:00",
+   "updated": "2026-12-22T22:13:45.273773+00:00",
    "scanned": 601,
    "grade_a": 21,
-   "grade_b": 68,
-   "near_levels": 578
+   "grade_b": 69,
+   "near_levels": 579
   },
   "us-all": {
-   "updated": "2026-12-21T22:15:02.527827+00:00",
+   "updated": "2026-12-22T22:15:40.694067+00:00",
    "scanned": 5532,
-   "grade_a": 107,
-   "grade_b": 347,
-   "near_levels": 5037
+   "grade_a": 109,
+   "grade_b": 354,
+   "near_levels": 5054
   }
  }
 }
