@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""ตารางงบ SEC: รอบรายวันต้องเป็น "ย้อน 5 วัน" เสมอ ห้ามกลายเป็นรอบเต็ม ~4,100 หุ้น
+
+กับดัก (12-24): เงื่อนไขเดิม "วันที่ ≤7 = รอบเต็ม" ใช้กับทุก schedule ⇒ แค่เติม cron รายวัน
+  ต้นเดือนจะรันเต็มทุกวัน · และข้อความ cron ต้องตรงกันสองที่ (on.schedule กับ DAILY_CRON)
+
+$0 ไม่ต่อเน็ต: ดึง step จริงจาก YAML มารันด้วย bash โดยปลอม `date` กับ `python`
+รัน: python tests/test_sec_financials_schedule.py
+"""
+import os
+import re
+import subprocess
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+YML = (Path(__file__).resolve().parent.parent / ".github/workflows/daddy-sec-financials.yml").read_text(encoding="utf-8")
+CRONS = re.findall(r'^    - cron: "([^"]+)"', YML, re.M)
+DAILY = re.search(r'DAILY_CRON: "([^"]+)"', YML).group(1)
+WEEKLY = "0 2 * * 0"
+STEP = textwrap.dedent(re.search(r"- name: Build SEC financials\n.*?        run: \|\n(.*?)\n\n      - name:", YML, re.S).group(1))
+
+
+def command(event, cron="", day="24", **inputs):
+    """คำสั่ง build_sec_financials.py ที่ step นี้จะรันจริง"""
+    def expr(m):
+        e = m.group(1).strip()
+        if e == "github.event_name":
+            return event
+        if e == "matrix.shard":
+            return "0"
+        if "shards" in e:
+            return "4" if event == "schedule" or inputs.get("shards") == "4" else "1"
+        g = re.fullmatch(r"github\.event\.inputs\.(\w+) \|\| '([^']*)'", e)
+        assert g, f"เทสไม่รู้จักนิพจน์นี้: {e}"
+        return inputs.get(g[1]) or g[2]
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, body in (("date", f"echo {day}"), ("python", 'echo "$@"')):
+            f = Path(tmp, name)
+            f.write_text(f"#!/bin/bash\n{body}\n")
+            f.chmod(0o755)
+        env = {"PATH": f"{tmp}{os.pathsep}{os.environ['PATH']}", "SCHEDULE_CRON": cron, "DAILY_CRON": DAILY}
+        r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", re.sub(r"\$\{\{(.*?)\}\}", expr, STEP)],
+                           env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.split()
+
+
+class Schedule(unittest.TestCase):
+    def days(self, cmd):
+        return cmd[cmd.index("--incremental-days") + 1] if "--incremental-days" in cmd else "FULL"
+
+    def test_cron_text_matches_in_both_places(self):
+        self.assertEqual(sorted(CRONS), sorted([WEEKLY, DAILY]))
+
+    def test_daily_is_always_a_5_day_window(self):
+        for day in ("01", "05", "07", "08", "24"):
+            cmd = command("schedule", DAILY, day)
+            self.assertEqual(self.days(cmd), "5", f"วันที่ {day}")
+            self.assertIn("--no-full-fallback", cmd)
+            self.assertNotIn("--compare-fmp", cmd)
+
+    def test_sunday_unchanged(self):
+        self.assertEqual(self.days(command("schedule", WEEKLY, "06")), "FULL")
+        self.assertEqual(self.days(command("schedule", WEEKLY, "20")), "10")
+        for day in ("06", "20"):
+            cmd = command("schedule", WEEKLY, day)
+            self.assertIn("--compare-fmp", cmd)
+            self.assertNotIn("--no-full-fallback", cmd)
+
+    def test_manual_run_follows_inputs(self):
+        self.assertEqual(self.days(command("workflow_dispatch")), "FULL")
+        cmd = command("workflow_dispatch", incremental_days="3", dry_run="true", compare_fmp="false")
+        self.assertEqual(self.days(cmd), "3")
+        self.assertIn("--dry-run", cmd)
+        self.assertNotIn("--compare-fmp", cmd)
+
+
+if __name__ == "__main__":
+    unittest.main()
