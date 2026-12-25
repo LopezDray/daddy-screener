@@ -107,6 +107,7 @@ jobs:
           python-version: "3.12"
 
       - name: Build SEC financials
+        id: build
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -189,3 +190,24 @@ jobs:
             -d chat_id="${TG_CHAT}" \
             -d text="🔴 daddy-screener: ${{ github.workflow }} shard ${{ matrix.shard }} พัง — ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             >/dev/null || true
+
+      # งานเขียวแต่ SEC เปิดรายชื่อผู้ยื่นงบไม่ได้หลายวัน (เกิดจริง 13 ธ.ค.) — สคริปต์ส่ง index_gap เมื่อขาด ≥3 วันทำการ
+      # ชุดแรกส่งคนเดียว: ทั้ง 4 ชุดอ่านรายชื่อเดียวกัน ไม่งั้นได้ข้อความซ้ำ 4 รอบ
+      - name: Telegram แจ้งเมื่อเปิดรายชื่อ SEC ไม่ได้หลายวัน
+        if: ${{ !cancelled() && matrix.shard == 0 && steps.build.outputs.index_gap != '' }}
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GAP: ${{ steps.build.outputs.index_gap }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TG_TOKEN" ]; then echo "ไม่มี TELEGRAM_BOT_TOKEN — ข้าม"; exit 0; fi
+          TEXT="⚠️ งบ SEC: เปิดรายชื่อบริษัทที่ยื่นงบไม่ได้ในวัน ${GAP}
+
+          งบที่ยื่นวันเหล่านั้นอาจยังไม่เข้าเว็บ ระบบจะลองอ่านใหม่เองในรอบถัดไป
+          ถ้ายังเตือนวันเดิมซ้ำเกิน 2 สัปดาห์ ให้สั่งรันรอบเต็ม
+
+          ${RUN_URL}"
+          curl -sS -m 15 -o /dev/null -w 'telegram HTTP %{http_code}\n' \
+            "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode chat_id="${TG_CHAT}" --data-urlencode text="$TEXT" || true

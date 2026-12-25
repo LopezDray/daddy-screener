@@ -83,6 +83,24 @@ class Schedule(unittest.TestCase):
         self.assertIn("--dry-run", cmd)
         self.assertNotIn("--compare-fmp", cmd)
 
+    def test_unreadable_index_days_reach_telegram_once(self):
+        """งานเขียวแต่รายชื่อหาย ต้องเตือน — จากชุดแรกชุดเดียว"""
+        build = YML.split("- name: Build SEC financials\n", 1)[1]
+        self.assertTrue(build.startswith("        id: build\n"))
+        alert = YML.split("- name: Telegram แจ้งเมื่อเปิดรายชื่อ SEC ไม่ได้หลายวัน\n", 1)[1]
+        self.assertIn("matrix.shard == 0 && steps.build.outputs.index_gap != ''", alert.split("\n", 1)[0])
+        script = textwrap.dedent(alert.split("        run: |\n", 1)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            curl = Path(tmp, "curl")
+            curl.write_text('#!/bin/bash\nprintf "%s\\n" "$@"\n')
+            curl.chmod(0o755)
+            env = {"PATH": f"{tmp}{os.pathsep}{os.environ['PATH']}", "TG_TOKEN": "t", "TG_CHAT": "c",
+                   "GAP": "2026-12-07, 2026-12-08, 2026-12-09", "RUN_URL": "https://example.invalid/run"}
+            r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("2026-12-07, 2026-12-08, 2026-12-09", r.stdout)
+        self.assertIn("\nงบที่ยื่นวันเหล่านั้น", r.stdout)   # ขึ้นบรรทัดใหม่จริง ไม่มีช่องว่างนำหน้า
+
 
 if __name__ == "__main__":
     unittest.main()
