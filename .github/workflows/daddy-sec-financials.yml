@@ -140,7 +140,9 @@ jobs:
             ARGS="$ARGS --debug-facts"
           fi
           ARGS="$ARGS --report-dir reports/sec-financials"
-          # อาทิตย์: FULL อาทิตย์แรกของเดือน · ที่เหลือ incremental 10 วัน (เหมือนต้นฉบับเป๊ะ)
+          # อาทิตย์: FULL อาทิตย์แรกของเดือน · ที่เหลือย้อน 17 วัน
+          #   17 ไม่ใช่ 10 (12-25): 13 ธ.ค. SEC เปิดรายชื่อ 7–11 ธ.ค. ไม่ได้ทั้งสัปดาห์ (403 · งานยังเขียว) แล้วรอบ 20 ธ.ค.
+          #   ย้อน 10 วันถึงแค่วันที่ 11 ⇒ รายชื่อ 7–10 ไม่เคยถูกอ่าน · ต้อง ≥14 ถึงจะเก็บสัปดาห์ก่อนหน้าได้ครบ
           # รายวัน: ย้อน 5 วันเสมอ — ห้ามเข้าเงื่อนไขวันที่ ≤7 ไม่งั้นต้นเดือนจะรันเต็มทุกวัน
           #   5 วัน = คร่อมเสาร์อาทิตย์ + วันหยุดสหรัฐ และให้หุ้นที่ SEC ย่อยงบช้าได้ลองซ้ำ
           #   --no-full-fallback: อ่านรายชื่อจาก SEC ไม่ได้ = แดง + Telegram ไม่ใช่กลายเป็นรอบเต็ม
@@ -150,7 +152,7 @@ jobs:
             ARGS="$ARGS --no-full-fallback"
           elif [ "${{ github.event_name }}" = "schedule" ]; then
             DOM=$(date -u +%d)
-            if [ "$((10#$DOM))" -le 7 ]; then INCR_DAYS=0; else INCR_DAYS=10; fi
+            if [ "$((10#$DOM))" -le 7 ]; then INCR_DAYS=0; else INCR_DAYS=17; fi
           fi
           if [ "$INCR_DAYS" != "0" ]; then
             ARGS="$ARGS --incremental-days $INCR_DAYS"

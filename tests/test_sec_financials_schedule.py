@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import textwrap
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 YML = (Path(__file__).resolve().parent.parent / ".github/workflows/daddy-sec-financials.yml").read_text(encoding="utf-8")
@@ -61,9 +62,15 @@ class Schedule(unittest.TestCase):
             self.assertIn("--no-full-fallback", cmd)
             self.assertNotIn("--compare-fmp", cmd)
 
-    def test_sunday_unchanged(self):
+    def test_sunday_rereads_a_week_sec_failed_to_publish(self):
+        """13 ธ.ค. 2026 รายชื่อ 7–11 ธ.ค. เปิดไม่ได้ทั้งสัปดาห์ — รอบ 20 ธ.ค. ต้องย้อนถึงจันทร์ที่ 7"""
+        n = int(self.days(command("schedule", WEEKLY, "20")))
+        seen = {date(2026, 12, 20) - timedelta(days=i) for i in range(n)}
+        self.assertLessEqual({date(2026, 12, d) for d in range(7, 12)}, seen)
+
+    def test_sunday(self):
         self.assertEqual(self.days(command("schedule", WEEKLY, "06")), "FULL")
-        self.assertEqual(self.days(command("schedule", WEEKLY, "20")), "10")
+        self.assertEqual(self.days(command("schedule", WEEKLY, "20")), "17")
         for day in ("06", "20"):
             cmd = command("schedule", WEEKLY, day)
             self.assertIn("--compare-fmp", cmd)
