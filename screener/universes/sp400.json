@@ -799,10 +799,6 @@
    "sector": null
   },
   {
-   "symbol": "KBR",
-   "sector": null
-  },
-  {
    "symbol": "KD",
    "sector": null
   },
@@ -880,6 +876,10 @@
   },
   {
    "symbol": "LSTR",
+   "sector": null
+  },
+  {
+   "symbol": "LTH",
    "sector": null
   },
   {
@@ -1219,10 +1219,6 @@
    "sector": null
   },
   {
-   "symbol": "ROIV",
-   "sector": null
-  },
-  {
    "symbol": "RPM",
    "sector": null
   },
@@ -1351,6 +1347,10 @@
    "sector": null
   },
   {
+   "symbol": "SSNC",
+   "sector": null
+  },
+  {
    "symbol": "ST",
    "sector": null
   },
@@ -1380,6 +1380,10 @@
   },
   {
    "symbol": "TEX",
+   "sector": null
+  },
+  {
+   "symbol": "TGTX",
    "sector": null
   },
   {
@@ -1540,10 +1544,6 @@
   },
   {
    "symbol": "WH",
-   "sector": null
-  },
-  {
-   "symbol": "WHR",
    "sector": null
   },
   {

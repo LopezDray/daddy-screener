@@ -55,10 +55,6 @@
    "sector": null
   },
   {
-   "symbol": "ARE",
-   "sector": null
-  },
-  {
    "symbol": "ALGN",
    "sector": null
   },
@@ -388,6 +384,10 @@
   },
   {
    "symbol": "CHTR",
+   "sector": null
+  },
+  {
+   "symbol": "LNG",
    "sector": null
   },
   {
@@ -1283,10 +1283,6 @@
    "sector": null
   },
   {
-   "symbol": "MOS",
-   "sector": null
-  },
-  {
    "symbol": "MSI",
    "sector": null
   },
@@ -1576,6 +1572,10 @@
   },
   {
    "symbol": "ROK",
+   "sector": null
+  },
+  {
+   "symbol": "ROIV",
    "sector": null
   },
   {

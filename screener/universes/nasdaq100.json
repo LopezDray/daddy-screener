@@ -15,10 +15,6 @@
    "sector": null
   },
   {
-   "symbol": "ALNY",
-   "sector": null
-  },
-  {
    "symbol": "GOOGL",
    "sector": null
   },
@@ -40,6 +36,10 @@
   },
   {
    "symbol": "ADI",
+   "sector": null
+  },
+  {
+   "symbol": "ANT",
    "sector": null
   },
   {
@@ -119,10 +119,6 @@
    "sector": null
   },
   {
-   "symbol": "CRWV",
-   "sector": null
-  },
-  {
    "symbol": "COST",
    "sector": null
   },
@@ -136,10 +132,6 @@
   },
   {
    "symbol": "DDOG",
-   "sector": null
-  },
-  {
-   "symbol": "DXCM",
    "sector": null
   },
   {
@@ -171,7 +163,15 @@
    "sector": null
   },
   {
+   "symbol": "GM",
+   "sector": null
+  },
+  {
    "symbol": "GILD",
+   "sector": null
+  },
+  {
+   "symbol": "HLT",
    "sector": null
   },
   {
@@ -203,6 +203,10 @@
    "sector": null
   },
   {
+   "symbol": "KMB",
+   "sector": null
+  },
+  {
    "symbol": "KLAC",
    "sector": null
   },
@@ -227,15 +231,15 @@
    "sector": null
   },
   {
+   "symbol": "MDLN",
+   "sector": null
+  },
+  {
    "symbol": "MELI",
    "sector": null
   },
   {
    "symbol": "META",
-   "sector": null
-  },
-  {
-   "symbol": "MCHP",
    "sector": null
   },
   {
@@ -284,10 +288,6 @@
   },
   {
    "symbol": "ORLY",
-   "sector": null
-  },
-  {
-   "symbol": "ODFL",
    "sector": null
   },
   {

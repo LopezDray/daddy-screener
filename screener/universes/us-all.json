@@ -1,6 +1,6 @@
 {
  "universe": "us-all",
- "count": 5532,
+ "count": 5511,
  "symbols": [
   {
    "symbol": "A",
@@ -71,6 +71,10 @@
    "sector": null
   },
   {
+   "symbol": "AATD",
+   "sector": null
+  },
+  {
    "symbol": "AAUC",
    "sector": null
   },
@@ -112,10 +116,6 @@
   },
   {
    "symbol": "ABNB",
-   "sector": null
-  },
-  {
-   "symbol": "ABOS",
    "sector": null
   },
   {
@@ -372,10 +372,6 @@
   },
   {
    "symbol": "ADSE",
-   "sector": null
-  },
-  {
-   "symbol": "ADSEW",
    "sector": null
   },
   {
@@ -655,6 +651,10 @@
    "sector": null
   },
   {
+   "symbol": "AIAI",
+   "sector": null
+  },
+  {
    "symbol": "AIB",
    "sector": null
   },
@@ -664,6 +664,10 @@
   },
   {
    "symbol": "AIFA",
+   "sector": null
+  },
+  {
+   "symbol": "AIFC",
    "sector": null
   },
   {
@@ -876,10 +880,6 @@
   },
   {
    "symbol": "ALLO",
-   "sector": null
-  },
-  {
-   "symbol": "ALLR",
    "sector": null
   },
   {
@@ -1375,6 +1375,10 @@
    "sector": null
   },
   {
+   "symbol": "APRE",
+   "sector": null
+  },
+  {
    "symbol": "APT",
    "sector": null
   },
@@ -1480,6 +1484,10 @@
   },
   {
    "symbol": "ARE",
+   "sector": null
+  },
+  {
+   "symbol": "AREC",
    "sector": null
   },
   {
@@ -2339,10 +2347,6 @@
    "sector": null
   },
   {
-   "symbol": "BCCQ",
-   "sector": null
-  },
-  {
    "symbol": "BCE",
    "sector": null
   },
@@ -2483,7 +2487,7 @@
    "sector": null
   },
   {
-   "symbol": "BEPC",
+   "symbol": "BEP",
    "sector": null
   },
   {
@@ -2823,6 +2827,10 @@
    "sector": null
   },
   {
+   "symbol": "BLNK",
+   "sector": null
+  },
+  {
    "symbol": "BLRK",
    "sector": null
   },
@@ -2999,10 +3007,6 @@
    "sector": null
   },
   {
-   "symbol": "BOLD",
-   "sector": null
-  },
-  {
    "symbol": "BOLT",
    "sector": null
   },
@@ -3064,10 +3068,6 @@
   },
   {
    "symbol": "BR",
-   "sector": null
-  },
-  {
-   "symbol": "BRAG",
    "sector": null
   },
   {
@@ -3240,10 +3240,6 @@
   },
   {
    "symbol": "BTBD",
-   "sector": null
-  },
-  {
-   "symbol": "BTCS",
    "sector": null
   },
   {
@@ -3483,10 +3479,6 @@
    "sector": null
   },
   {
-   "symbol": "CABO",
-   "sector": null
-  },
-  {
    "symbol": "CABR",
    "sector": null
   },
@@ -3564,6 +3556,10 @@
   },
   {
    "symbol": "CAMT",
+   "sector": null
+  },
+  {
+   "symbol": "CAN",
    "sector": null
   },
   {
@@ -3744,10 +3740,6 @@
   },
   {
    "symbol": "CCAP",
-   "sector": null
-  },
-  {
-   "symbol": "CCAQ",
    "sector": null
   },
   {
@@ -4143,10 +4135,6 @@
    "sector": null
   },
   {
-   "symbol": "CHMI",
-   "sector": null
-  },
-  {
    "symbol": "CHNR",
    "sector": null
   },
@@ -4172,10 +4160,6 @@
   },
   {
    "symbol": "CHRN",
-   "sector": null
-  },
-  {
-   "symbol": "CHRS",
    "sector": null
   },
   {
@@ -4244,6 +4228,10 @@
   },
   {
    "symbol": "CIGI",
+   "sector": null
+  },
+  {
+   "symbol": "CIGL",
    "sector": null
   },
   {
@@ -4779,10 +4767,6 @@
    "sector": null
   },
   {
-   "symbol": "CPAC",
-   "sector": null
-  },
-  {
    "symbol": "CPAY",
    "sector": null
   },
@@ -5063,10 +5047,6 @@
    "sector": null
   },
   {
-   "symbol": "CSTE",
-   "sector": null
-  },
-  {
    "symbol": "CSTL",
    "sector": null
   },
@@ -5283,10 +5263,6 @@
    "sector": null
   },
   {
-   "symbol": "CVRX",
-   "sector": null
-  },
-  {
    "symbol": "CVS",
    "sector": null
   },
@@ -5423,6 +5399,10 @@
    "sector": null
   },
   {
+   "symbol": "DAIC",
+   "sector": null
+  },
+  {
    "symbol": "DAIO",
    "sector": null
   },
@@ -5472,10 +5452,6 @@
   },
   {
    "symbol": "DBD",
-   "sector": null
-  },
-  {
-   "symbol": "DBGI",
    "sector": null
   },
   {
@@ -6219,10 +6195,6 @@
    "sector": null
   },
   {
-   "symbol": "ECX",
-   "sector": null
-  },
-  {
    "symbol": "ED",
    "sector": null
   },
@@ -6264,10 +6236,6 @@
   },
   {
    "symbol": "EDU",
-   "sector": null
-  },
-  {
-   "symbol": "EDUC",
    "sector": null
   },
   {
@@ -6388,6 +6356,10 @@
   },
   {
    "symbol": "EIG",
+   "sector": null
+  },
+  {
+   "symbol": "EIGQ",
    "sector": null
   },
   {
@@ -6556,6 +6528,10 @@
   },
   {
    "symbol": "ENGS",
+   "sector": null
+  },
+  {
+   "symbol": "ENGY",
    "sector": null
   },
   {
@@ -7087,10 +7063,6 @@
    "sector": null
   },
   {
-   "symbol": "EXYN",
-   "sector": null
-  },
-  {
    "symbol": "EYE",
    "sector": null
   },
@@ -7359,7 +7331,7 @@
    "sector": null
   },
   {
-   "symbol": "FFR",
+   "symbol": "FFM",
    "sector": null
   },
   {
@@ -7603,15 +7575,15 @@
    "sector": null
   },
   {
-   "symbol": "FMFC",
-   "sector": null
-  },
-  {
    "symbol": "FMN",
    "sector": null
   },
   {
    "symbol": "FMNB",
+   "sector": null
+  },
+  {
+   "symbol": "FMND",
    "sector": null
   },
   {
@@ -7812,6 +7784,10 @@
   },
   {
    "symbol": "FRST",
+   "sector": null
+  },
+  {
+   "symbol": "FRSX",
    "sector": null
   },
   {
@@ -8515,6 +8491,10 @@
    "sector": null
   },
   {
+   "symbol": "GLTK",
+   "sector": null
+  },
+  {
    "symbol": "GLU",
    "sector": null
   },
@@ -8528,6 +8508,10 @@
   },
   {
    "symbol": "GLW",
+   "sector": null
+  },
+  {
+   "symbol": "GLXG",
    "sector": null
   },
   {
@@ -8552,6 +8536,10 @@
   },
   {
    "symbol": "GMEX",
+   "sector": null
+  },
+  {
+   "symbol": "GMHS",
    "sector": null
   },
   {
@@ -8616,10 +8604,6 @@
   },
   {
    "symbol": "GO",
-   "sector": null
-  },
-  {
-   "symbol": "GOAI",
    "sector": null
   },
   {
@@ -8715,10 +8699,6 @@
    "sector": null
   },
   {
-   "symbol": "GPRO",
-   "sector": null
-  },
-  {
    "symbol": "GPUS",
    "sector": null
   },
@@ -8808,10 +8788,6 @@
   },
   {
    "symbol": "GRRR",
-   "sector": null
-  },
-  {
-   "symbol": "GRSD",
    "sector": null
   },
   {
@@ -9435,6 +9411,10 @@
    "sector": null
   },
   {
+   "symbol": "HPAI",
+   "sector": null
+  },
+  {
    "symbol": "HPE",
    "sector": null
   },
@@ -9543,10 +9523,6 @@
    "sector": null
   },
   {
-   "symbol": "HTCO",
-   "sector": null
-  },
-  {
    "symbol": "HTCR",
    "sector": null
   },
@@ -9568,6 +9544,10 @@
   },
   {
    "symbol": "HTHT",
+   "sector": null
+  },
+  {
+   "symbol": "HTI",
    "sector": null
   },
   {
@@ -9675,6 +9655,10 @@
    "sector": null
   },
   {
+   "symbol": "HXHX",
+   "sector": null
+  },
+  {
    "symbol": "HXL",
    "sector": null
   },
@@ -9748,6 +9732,10 @@
   },
   {
    "symbol": "IAUX",
+   "sector": null
+  },
+  {
+   "symbol": "IBAC",
    "sector": null
   },
   {
@@ -10271,6 +10259,10 @@
    "sector": null
   },
   {
+   "symbol": "INVZ",
+   "sector": null
+  },
+  {
    "symbol": "IOND",
    "sector": null
   },
@@ -10356,6 +10348,10 @@
   },
   {
    "symbol": "IPX",
+   "sector": null
+  },
+  {
+   "symbol": "IPXX",
    "sector": null
   },
   {
@@ -10791,10 +10787,6 @@
    "sector": null
   },
   {
-   "symbol": "JTAI",
-   "sector": null
-  },
-  {
    "symbol": "JTTT",
    "sector": null
   },
@@ -11000,6 +10992,10 @@
   },
   {
    "symbol": "KIO",
+   "sector": null
+  },
+  {
+   "symbol": "KITT",
    "sector": null
   },
   {
@@ -11391,10 +11387,6 @@
    "sector": null
   },
   {
-   "symbol": "LCFY",
-   "sector": null
-  },
-  {
    "symbol": "LCID",
    "sector": null
   },
@@ -11579,10 +11571,6 @@
    "sector": null
   },
   {
-   "symbol": "LHAI",
-   "sector": null
-  },
-  {
    "symbol": "LHSW",
    "sector": null
   },
@@ -11668,10 +11656,6 @@
   },
   {
    "symbol": "LITE",
-   "sector": null
-  },
-  {
-   "symbol": "LITS",
    "sector": null
   },
   {
@@ -11787,10 +11771,6 @@
    "sector": null
   },
   {
-   "symbol": "LOCL",
-   "sector": null
-  },
-  {
    "symbol": "LOCO",
    "sector": null
   },
@@ -11872,10 +11852,6 @@
   },
   {
    "symbol": "LRCX",
-   "sector": null
-  },
-  {
-   "symbol": "LRE",
    "sector": null
   },
   {
@@ -11983,19 +11959,11 @@
    "sector": null
   },
   {
-   "symbol": "LVLU",
-   "sector": null
-  },
-  {
    "symbol": "LVO",
    "sector": null
   },
   {
    "symbol": "LVS",
-   "sector": null
-  },
-  {
-   "symbol": "LVWR",
    "sector": null
   },
   {
@@ -12655,10 +12623,6 @@
    "sector": null
   },
   {
-   "symbol": "MKTX",
-   "sector": null
-  },
-  {
    "symbol": "MKZR",
    "sector": null
   },
@@ -13175,6 +13139,10 @@
    "sector": null
   },
   {
+   "symbol": "MTXL",
+   "sector": null
+  },
+  {
    "symbol": "MTZ",
    "sector": null
   },
@@ -13304,10 +13272,6 @@
   },
   {
    "symbol": "MYSE",
-   "sector": null
-  },
-  {
-   "symbol": "MYSZ",
    "sector": null
   },
   {
@@ -14175,7 +14139,7 @@
    "sector": null
   },
   {
-   "symbol": "NTWO",
+   "symbol": "NTZ",
    "sector": null
   },
   {
@@ -14428,6 +14392,10 @@
   },
   {
    "symbol": "OACC",
+   "sector": null
+  },
+  {
+   "symbol": "OAKH",
    "sector": null
   },
   {
@@ -15016,10 +14984,6 @@
   },
   {
    "symbol": "OXM",
-   "sector": null
-  },
-  {
-   "symbol": "OXSQ",
    "sector": null
   },
   {
@@ -15855,6 +15819,10 @@
    "sector": null
   },
   {
+   "symbol": "POM",
+   "sector": null
+  },
+  {
    "symbol": "PONO",
    "sector": null
   },
@@ -16351,10 +16319,6 @@
    "sector": null
   },
   {
-   "symbol": "QSEA",
-   "sector": null
-  },
-  {
    "symbol": "QSI",
    "sector": null
   },
@@ -16439,10 +16403,6 @@
    "sector": null
   },
   {
-   "symbol": "RACC",
-   "sector": null
-  },
-  {
    "symbol": "RACD",
    "sector": null
   },
@@ -16452,10 +16412,6 @@
   },
   {
    "symbol": "RACV",
-   "sector": null
-  },
-  {
-   "symbol": "RADX",
    "sector": null
   },
   {
@@ -17103,10 +17059,6 @@
    "sector": null
   },
   {
-   "symbol": "RR",
-   "sector": null
-  },
-  {
    "symbol": "RRBI",
    "sector": null
   },
@@ -17631,6 +17583,10 @@
    "sector": null
   },
   {
+   "symbol": "SEGG",
+   "sector": null
+  },
+  {
    "symbol": "SEI",
    "sector": null
   },
@@ -17756,6 +17712,10 @@
   },
   {
    "symbol": "SGLD",
+   "sector": null
+  },
+  {
+   "symbol": "SGLY",
    "sector": null
   },
   {
@@ -18007,10 +17967,6 @@
    "sector": null
   },
   {
-   "symbol": "SLBT",
-   "sector": null
-  },
-  {
    "symbol": "SLDB",
    "sector": null
   },
@@ -18164,10 +18120,6 @@
   },
   {
    "symbol": "SMTC",
-   "sector": null
-  },
-  {
-   "symbol": "SMTI",
    "sector": null
   },
   {
@@ -18583,10 +18535,6 @@
    "sector": null
   },
   {
-   "symbol": "SSM",
-   "sector": null
-  },
-  {
    "symbol": "SSMR",
    "sector": null
   },
@@ -18795,10 +18743,6 @@
    "sector": null
   },
   {
-   "symbol": "SUIG",
-   "sector": null
-  },
-  {
    "symbol": "SUJA",
    "sector": null
   },
@@ -18840,10 +18784,6 @@
   },
   {
    "symbol": "SVA",
-   "sector": null
-  },
-  {
-   "symbol": "SVAQ",
    "sector": null
   },
   {
@@ -19091,10 +19031,6 @@
    "sector": null
   },
   {
-   "symbol": "TC",
-   "sector": null
-  },
-  {
    "symbol": "TCBK",
    "sector": null
   },
@@ -19216,10 +19152,6 @@
   },
   {
    "symbol": "TEL",
-   "sector": null
-  },
-  {
-   "symbol": "TELO",
    "sector": null
   },
   {
@@ -20455,10 +20387,6 @@
    "sector": null
   },
   {
-   "symbol": "UXIN",
-   "sector": null
-  },
-  {
    "symbol": "UYSC",
    "sector": null
   },
@@ -20504,10 +20432,6 @@
   },
   {
    "symbol": "VBF",
-   "sector": null
-  },
-  {
-   "symbol": "VBIO",
    "sector": null
   },
   {
@@ -20727,6 +20651,10 @@
    "sector": null
   },
   {
+   "symbol": "VIVS",
+   "sector": null
+  },
+  {
    "symbol": "VJET",
    "sector": null
   },
@@ -20875,10 +20803,6 @@
    "sector": null
   },
   {
-   "symbol": "VRAX",
-   "sector": null
-  },
-  {
    "symbol": "VRCA",
    "sector": null
   },
@@ -20892,10 +20816,6 @@
   },
   {
    "symbol": "VRM",
-   "sector": null
-  },
-  {
-   "symbol": "VRNS",
    "sector": null
   },
   {
@@ -21740,10 +21660,6 @@
   },
   {
    "symbol": "XPOF",
-   "sector": null
-  },
-  {
-   "symbol": "XPON",
    "sector": null
   },
   {
